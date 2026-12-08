@@ -1,0 +1,35 @@
+# Local runtime data, encrypted secrets, project paths, activity diffs & lock files
+data/
+
+# Generated OpenAI Secure MCP Tunnel profiles (contains tunnel_id & local paths)
+tunnel/profiles/
+
+# Downloaded platform-specific tunnel client binaries (see tunnel/client-provenance.json)
+windows/bin/
+linux/bin/
+
+# All compiled executables & local self-test output (rebuild via windows/build.cmd)
+*.exe
+windows/desktop/self-test.json
+
+# Atomic write temp files & logs
+*.tmp
+*.webcodex-tmp-*
+*.log
+
+# Node dependencies, test artifacts & env secrets
+node_modules/
+.test-tmp/
+coverage/
+.env
+.env.*
+
+# Editor, agent & OS metadata
+.vscode/
+.idea/
+.gemini/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

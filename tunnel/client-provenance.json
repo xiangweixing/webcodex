@@ -1,0 +1,9 @@
+{
+  "publisher": "openai/tunnel-client",
+  "release": "v0.0.20",
+  "latest_release_url": "https://github.com/openai/tunnel-client/releases/latest",
+  "download_url": "https://github.com/openai/tunnel-client/releases/download/v0.0.20/tunnel-client-v0.0.20-windows-amd64.zip",
+  "archive_sha256": "99474aaa62ece303d7b661f2f46f932dcd560b489b540f817355da25be71bcf3",
+  "verification": "Matched archive SHA256 against GitHub release asset digest before extraction",
+  "date": "2026-11-12"
+}

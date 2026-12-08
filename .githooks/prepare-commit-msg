@@ -1,0 +1,55 @@
+#!/bin/sh
+set -e
+
+COMMIT_MSG_FILE="$1"
+COMMIT_SOURCE="$2"
+
+# Skip merge / squash / commit-amend with existing message
+case "$COMMIT_SOURCE" in
+  merge|squash|commit)
+    exit 0
+    ;;
+esac
+
+# Avoid duplicating if already annotated
+if grep -qiE '^(Assisted-by|Co-authored-by):' "$COMMIT_MSG_FILE"; then
+  exit 0
+fi
+
+# Detect AI tool: env AI_TOOL -> git config ai.tool -> common agent envs -> default Antigravity
+TOOL="${AI_TOOL:-}"
+if [ -z "$TOOL" ]; then
+  TOOL="$(git config --get ai.tool 2>/dev/null || true)"
+fi
+if [ -z "$TOOL" ]; then
+  if [ -n "${ANTIGRAVITY_AGENT:-}${AGY_CONVERSATION_ID:-}" ]; then
+    TOOL="Antigravity"
+  elif [ -n "${CODEX_THREAD_ID:-}${CODEX_SANDBOX:-}" ]; then
+    TOOL="Codex"
+  elif [ -n "${CLAUDECODE:-}${CLAUDE_CODE_ENTRYPOINT:-}" ]; then
+    TOOL="Claude Code"
+  elif [ -n "${CURSOR_TRACE_ID:-}" ]; then
+    TOOL="Cursor"
+  else
+    TOOL="Antigravity"
+  fi
+fi
+
+# Insert before Git comment lines (# ...) so it appears cleanly in the commit message
+TMP_FILE="${COMMIT_MSG_FILE}.ai-tmp"
+awk -v trailer="Assisted-by: $TOOL" '
+BEGIN { inserted = 0 }
+/^#/ && !inserted {
+  print ""
+  print trailer
+  inserted = 1
+}
+{ print }
+END {
+  if (!inserted) {
+    print ""
+    print trailer
+  }
+}
+' "$COMMIT_MSG_FILE" > "$TMP_FILE"
+mv "$TMP_FILE" "$COMMIT_MSG_FILE"
