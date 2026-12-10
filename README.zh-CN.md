@@ -1,10 +1,10 @@
 <p align="right"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-# WebCodex
+# web-codex
 
 **让 ChatGPT Web 端通过 OpenAI Secure MCP Tunnel 直接读取、搜索并修改本机多个项目文件。**
 
-WebCodex 是一款轻量级、零外部 npm 依赖的 Node.js + Windows 原生 WPF 桌面应用（`WebCodex.exe`），无需开放公网端口即可将本地多个代码仓库安全接入 ChatGPT Web。
+`web-codex` 是一款轻量级、零外部 npm 依赖的 Node.js + Windows 原生 WPF 桌面应用（`web-codex.exe`）及 Linux 命令行工具（`web-codex`），无需开放公网端口即可将本地多个代码仓库安全接入 ChatGPT Web。
 
 ## 核心特性
 
@@ -15,7 +15,7 @@ WebCodex 是一款轻量级、零外部 npm 依赖的 Node.js + Windows 原生 W
   - **绿色 · 超级模式**：完整文件读写能力 + 允许在项目目录内受控执行本地命令或测试（`run_project_command`）。
 - **隧道成功密文保存 & 启动自动连接**：
   - 隧道连接就绪（`/readyz` 返回 `HTTP 200`）后，自动使用 **Windows DPAPI**（绑定当前登录用户）将 `Tunnel ID` 与 `运行时 API Key` 加密保存至 `data/desktop.json`，磁盘不落明文。
-  - 下次打开 `WebCodex.exe` 时自动解密并后台重连隧道。
+  - 下次打开 `web-codex.exe` 时自动解密并后台重连隧道。
 - **中英双语界面（默认跟随系统）**：左下角支持随时切换 `跟随系统`、`简体中文` 与 `English`。
 - **实时操作审计日志**：所有来自 ChatGPT Web 的读取、修改、命令与只读拦截记录一目了然。
 
@@ -23,23 +23,23 @@ WebCodex 是一款轻量级、零外部 npm 依赖的 Node.js + Windows 原生 W
 
 ### Windows（原生 WPF 桌面版）
 
-1. 运行 `windows\build.cmd` 编译生成 **`windows\WebCodex.exe`** 后双击启动（需 **Node.js 20+**；若旧版 `CodexTeam.exe` 仍在托盘占用 `4317` 端口，请先将其退出）。
+1. 运行 `windows\build.cmd` 编译生成 **`windows\web-codex.exe`** 后双击启动（需 **Node.js 20+**；若旧版 `CodexTeam.exe` 仍在托盘占用 `4317` 端口，请先将其退出）。
 2. 在 **项目管理** 页点击 **「＋ 添加项目」** 选择本地文件夹。新项目默认处于 **灰色「只读」** 状态；拖动项目卡片右侧的三段式滑动胶囊即可切换 **只读 / 读写 / 超级**。
 3. 打开 **隧道连接** 页，填入 `Tunnel ID` 和运行时 API Key 并点击 **「连接隧道」**，就绪后自动通过 Windows DPAPI 加密保存，下次打开自动重连。
 
 ### Linux（命令行版）
 
-1. 在 Linux 机器上运行 `bash linux/install.sh`（需 **Node.js 20+**），脚本会自动创建 `~/.local/bin/webcodex` 软链并按架构（`amd64` / `arm64`）下载官方 Linux `tunnel-client` 至 `linux/bin/tunnel-client`。
+1. 在 Linux 机器上运行 `bash linux/install.sh`（需 **Node.js 20+**），脚本会自动创建 `~/.local/bin/web-codex` 软链并按架构（`amd64` / `arm64`）下载官方 Linux `tunnel-client` 至 `linux/bin/tunnel-client`。
 2. 常用命令：
    ```bash
-   webcodex up                                    # 启动后台并自动重连密文隧道
-   webcodex projects add /path/to/your/repo       # 添加项目（默认只读）
-   webcodex projects mode <id> readwrite          # 切换只读 / 读写 / 超级模式
-   webcodex tunnel connect                        # 无回显输入 API Key，成功后 AES-256-GCM 密文保存
-   webcodex status                                # 查看服务、隧道与项目状态
-   webcodex diff --latest                         # 终端彩色高亮查看最近一次修改 Diff
+   web-codex up                                   # 启动后台并自动重连密文隧道
+   web-codex projects add /path/to/your/repo      # 添加项目（默认只读）
+   web-codex projects mode <id> readwrite         # 切换只读 / 读写 / 超级模式
+   web-codex tunnel connect                       # 无回显输入 API Key，成功后 AES-256-GCM 密文保存
+   web-codex status                               # 查看服务、隧道与项目状态
+   web-codex diff --latest                        # 终端彩色高亮查看最近一次修改 Diff
    ```
-3. 可选配置无头服务器常驻：`webcodex systemd install`。
+3. 可选配置无头服务器常驻：`web-codex systemd install`。
 
 4. 在 ChatGPT 网页端（**设置 → 连接器 / Plugins**）添加自定义 MCP Server，连接方式选择 **Tunnel** 并填入同一个 `Tunnel ID`。
 
@@ -58,9 +58,9 @@ npm test
 # 运行官方 tunnel-client 本地代理自检（需后台已运行）
 npm run test:tunnel
 
-# 使用系统自带 .NET Framework csc.exe 重新编译 WebCodex.exe
-.\build.cmd
+# 使用系统自带 .NET Framework csc.exe 重新编译 windows/web-codex.exe
+.\windows\build.cmd
 
 # 运行桌面端 DPAPI 密文、双语完整性与 Node 运行时自检
-.\WebCodex.exe --self-test
+.\windows\web-codex.exe --self-test
 ```

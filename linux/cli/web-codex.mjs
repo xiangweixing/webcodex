@@ -56,12 +56,12 @@ const MSG = {
     tunnelStarted: 'éš§é“å·²å°±ç»ªï¼ŒçŠ¶æ€å·²é€šè¿‡ AES-256-GCM å¯†æ–‡ä¿å­˜ã€‚',
     tunnelStopped: 'éš§é“å·²æ–­å¼€ã€‚',
     tunnelCleared: 'å·²æ¸…é™¤å¯†æ–‡éš§é“çŠ¶æ€ã€‚',
-    noProjects: 'å°šæœªæŒ‚è½½ä»»ä½•æœ¬åœ°é¡¹ç›®ã€‚ä½¿ç”¨ `webcodex projects add <ç›®å½•>` æ·»åŠ ï¼ˆé»˜è®¤åªè¯»ï¼‰ã€‚',
+    noProjects: 'å°šæœªæŒ‚è½½ä»»ä½•æœ¬åœ°é¡¹ç›®ã€‚ä½¿ç”¨ `web-codex projects add <ç›®å½•>` æ·»åŠ ï¼ˆé»˜è®¤åªè¯»ï¼‰ã€‚',
     noActivity: 'æš‚æ— æ“ä½œæ—¥å¿—ã€‚',
     noDiff: 'è¯¥è®°å½•æ²¡æœ‰å¯ç”¨çš„æ–‡æœ¬ Diff å¿«ç…§ã€‚',
-    help: `WebCodex Linux å‘½ä»¤è¡ŒæŽ§åˆ¶å°
+    help: `web-codex Linux å‘½ä»¤è¡ŒæŽ§åˆ¶å°
 
-ç”¨æ³•: webcodex [--lang zh|en] <å‘½ä»¤> [å‚æ•°]
+ç”¨æ³•: web-codex [--lang zh|en] <å‘½ä»¤> [å‚æ•°]
 
 æœåŠ¡ä¸ŽçŠ¶æ€:
   up | start                        å¯åŠ¨æœ¬åœ°åŽå°æœåŠ¡ï¼Œå¹¶è‡ªåŠ¨é‡è¿žå·²å¯†æ–‡ä¿å­˜çš„éš§é“
@@ -91,7 +91,7 @@ OpenAI Secure MCP Tunnel:
   diff [<id> | --latest]            å½©è‰²é«˜äº®æŸ¥çœ‹æŒ‡å®šï¼ˆæˆ–æœ€è¿‘ä¸€æ¬¡ï¼‰ä¿®æ”¹è®°å½•çš„ Unified Diff
 
 åŽå°å¸¸é©»æœåŠ¡:
-  systemd install                   å®‰è£…å¹¶å¯ç”¨ç”¨æˆ·çº§ systemd æœåŠ¡ (~/.config/systemd/user/webcodex.service)
+  systemd install                   å®‰è£…å¹¶å¯ç”¨ç”¨æˆ·çº§ systemd æœåŠ¡ (~/.config/systemd/user/web-codex.service)
   systemd uninstall                 åœæ­¢å¹¶ç§»é™¤ç”¨æˆ·çº§ systemd æœåŠ¡`,
   },
   en: {
@@ -107,12 +107,12 @@ OpenAI Secure MCP Tunnel:
     tunnelStarted: 'Tunnel is ready. Encrypted state saved via AES-256-GCM.',
     tunnelStopped: 'Tunnel disconnected.',
     tunnelCleared: 'Cleared encrypted tunnel state.',
-    noProjects: 'No projects mounted yet. Run `webcodex projects add <dir>` (defaults to Read-Only).',
+    noProjects: 'No projects mounted yet. Run `web-codex projects add <dir>` (defaults to Read-Only).',
     noActivity: 'No activity recorded yet.',
     noDiff: 'No text diff snapshot is available for this record.',
-    help: `WebCodex Linux CLI Console
+    help: `web-codex Linux CLI Console
 
-Usage: webcodex [--lang zh|en] <command> [args]
+Usage: web-codex [--lang zh|en] <command> [args]
 
 Service & Status:
   up | start                        Start local backend and auto-reconnect saved encrypted tunnel
@@ -317,7 +317,7 @@ async function runTunnelCliSync(clientBin, args, apiKey) {
 async function connectTunnel(tunnelId, apiKey, saveOnSuccess = true) {
   const clientBin = resolveTunnelBinary();
   if (!clientBin) {
-    throw new Error('tunnel-client binary not found. Run `webcodex tunnel install` first.');
+    throw new Error('tunnel-client binary not found. Run `web-codex tunnel install` first.');
   }
   if (!/^tunnel_[a-zA-Z0-9_-]+$/.test(tunnelId || '')) {
     throw new Error('Invalid Tunnel ID (expected format: tunnel_...).');
@@ -468,7 +468,7 @@ function parseFlags(argv) {
 async function cmdStatus() {
   const backendOk = await isBackendOnline();
   const tunnelOk = await isTunnelReady();
-  console.log(`${C.bold}WebCodex${C.reset} (${BACKEND_URL})`);
+  console.log(`${C.bold}web-codex${C.reset} (${BACKEND_URL})`);
   console.log(`  Backend : ${backendOk ? `${C.green}â— ${t('online')}${C.reset}` : `${C.red}â—‹ ${t('offline')}${C.reset}`}`);
   console.log(`  Tunnel  : ${tunnelOk ? `${C.green}âœ“ ${t('ready')}${C.reset}` : `${C.gray}â—‹ ${t('disconnected')}${C.reset}`}${vault.hasSavedState() ? ` ${C.dim}(encrypted state saved)${C.reset}` : ''}`);
   if (!backendOk) return;
@@ -489,20 +489,29 @@ async function cmdStatus() {
 
 async function cmdSystemd(action) {
   const unitDir = path.join(os.homedir(), '.config', 'systemd', 'user');
-  const unitFile = path.join(unitDir, 'webcodex.service');
+  const unitFile = path.join(unitDir, 'web-codex.service');
+  const legacyUnitFile = path.join(unitDir, 'webcodex.service');
   if (action === 'install') {
     fs.mkdirSync(unitDir, { recursive: true });
+    if (fs.existsSync(legacyUnitFile)) {
+      try {
+        execFileSync('systemctl', ['--user', 'disable', '--now', 'webcodex.service'], { stdio: 'ignore' });
+      } catch {}
+      try {
+        fs.unlinkSync(legacyUnitFile);
+      } catch {}
+    }
     const unit = [
       '[Unit]',
-      'Description=WebCodex Local Multi-Project MCP Service',
+      'Description=web-codex Local Multi-Project MCP Service',
       'After=network-online.target',
       '',
       '[Service]',
       'Type=oneshot',
       'RemainAfterExit=yes',
       `WorkingDirectory=${ROOT}`,
-      `ExecStart=${process.execPath} ${path.join(LINUX_DIR, 'cli', 'webcodex.mjs')} up`,
-      `ExecStop=${process.execPath} ${path.join(LINUX_DIR, 'cli', 'webcodex.mjs')} down`,
+      `ExecStart=${process.execPath} ${path.join(LINUX_DIR, 'cli', 'web-codex.mjs')} up`,
+      `ExecStop=${process.execPath} ${path.join(LINUX_DIR, 'cli', 'web-codex.mjs')} down`,
       '',
       '[Install]',
       'WantedBy=default.target',
@@ -512,18 +521,21 @@ async function cmdSystemd(action) {
     console.log(`${C.green}Created:${C.reset} ${unitFile}`);
     try {
       execFileSync('systemctl', ['--user', 'daemon-reload'], { stdio: 'inherit' });
-      execFileSync('systemctl', ['--user', 'enable', '--now', 'webcodex.service'], { stdio: 'inherit' });
+      execFileSync('systemctl', ['--user', 'enable', '--now', 'web-codex.service'], { stdio: 'inherit' });
     } catch {
-      console.log('Run: systemctl --user daemon-reload && systemctl --user enable --now webcodex.service');
+      console.log('Run: systemctl --user daemon-reload && systemctl --user enable --now web-codex.service');
     }
   } else if (action === 'uninstall') {
-    try {
-      execFileSync('systemctl', ['--user', 'disable', '--now', 'webcodex.service'], { stdio: 'ignore' });
-    } catch {}
+    for (const svc of ['web-codex.service', 'webcodex.service']) {
+      try {
+        execFileSync('systemctl', ['--user', 'disable', '--now', svc], { stdio: 'ignore' });
+      } catch {}
+    }
     if (fs.existsSync(unitFile)) fs.unlinkSync(unitFile);
+    if (fs.existsSync(legacyUnitFile)) fs.unlinkSync(legacyUnitFile);
     console.log(`Removed ${unitFile}`);
   } else {
-    throw new Error('Usage: webcodex systemd <install|uninstall>');
+    throw new Error('Usage: web-codex systemd <install|uninstall>');
   }
 }
 
@@ -569,7 +581,7 @@ async function main() {
   }
 
   if (cmd === 'write') {
-    if (sub !== 'on' && sub !== 'off') throw new Error('Usage: webcodex write <on|off>');
+    if (sub !== 'on' && sub !== 'off') throw new Error('Usage: web-codex write <on|off>');
     const res = await api('/settings', 'POST', { globalWriteEnabled: sub === 'on' });
     console.log(`Global write switch: ${res.globalWriteEnabled ? `${C.green}ON${C.reset}` : `${C.yellow}OFF${C.reset}`}`);
     return;
@@ -589,7 +601,7 @@ async function main() {
     }
     if (sub === 'add') {
       const dir = rest[0];
-      if (!dir) throw new Error('Usage: webcodex projects add <directory> [--id <id>] [--name <name>] [--mode readonly|readwrite|super]');
+      if (!dir) throw new Error('Usage: web-codex projects add <directory> [--id <id>] [--name <name>] [--mode readonly|readwrite|super]');
       const created = await api('/projects', 'POST', {
         directory: path.resolve(dir),
         id: flags.id,
@@ -602,14 +614,14 @@ async function main() {
     }
     if (sub === 'mode') {
       const [id, mode] = rest;
-      if (!id || !mode) throw new Error('Usage: webcodex projects mode <id> <readonly|readwrite|super>');
+      if (!id || !mode) throw new Error('Usage: web-codex projects mode <id> <readonly|readwrite|super>');
       const res = await api(`/projects/${encodeURIComponent(id)}`, 'PUT', { mode });
       console.log(`${C.green}âœ“${C.reset} Updated ${C.bold}${res.project.id}${C.reset} -> ${modeBadge(res.project.mode)}`);
       return;
     }
     if (sub === 'remove' || sub === 'rm') {
       const id = rest[0];
-      if (!id) throw new Error('Usage: webcodex projects remove <id>');
+      if (!id) throw new Error('Usage: web-codex projects remove <id>');
       await api(`/projects/${encodeURIComponent(id)}`, 'DELETE');
       console.log(`${C.green}âœ“${C.reset} Removed ${id}`);
       return;
@@ -654,7 +666,7 @@ async function main() {
       const ready = await isTunnelReady();
       console.log(`Tunnel  : ${ready ? `${C.green}âœ“ ${t('ready')}${C.reset}` : `${C.gray}â—‹ ${t('disconnected')}${C.reset}`}`);
       console.log(`Vault   : ${vault.hasSavedState() ? `${C.green}Encrypted state saved${C.reset}` : `${C.dim}Empty${C.reset}`}`);
-      console.log(`Binary  : ${resolveTunnelBinary() || '(not installed â€” run `webcodex tunnel install`)'}`);
+      console.log(`Binary  : ${resolveTunnelBinary() || '(not installed â€” run `web-codex tunnel install`)'}`);
       return;
     }
     if (sub === 'test') {
@@ -719,7 +731,7 @@ async function main() {
     return;
   }
 
-  throw new Error(`Unknown command: ${cmd}. Run 'webcodex help'.`);
+  throw new Error(`Unknown command: ${cmd}. Run 'web-codex help'.`);
 }
 
 main().catch((err) => {

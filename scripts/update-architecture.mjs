@@ -15,7 +15,7 @@ const SOURCE_FILES = [
   'windows/desktop/WebCodexWindow.cs',
   'windows/desktop/build.ps1',
   'windows/start-tunnel.ps1',
-  'linux/cli/webcodex.mjs',
+  'linux/cli/web-codex.mjs',
   'linux/vault.mjs',
   'linux/install.sh',
   'linux/start-tunnel.sh',

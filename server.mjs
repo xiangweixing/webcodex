@@ -146,7 +146,7 @@ export async function dispatchMcpTool(toolName, args = {}) {
 
   if (toolName === 'server_info') {
     return {
-      name: 'WebCodex',
+      name: 'web-codex',
       service: 'web-codex',
       version: '1.0.0',
       transport: 'stdio',
@@ -447,6 +447,6 @@ const server = http.createServer(async (req, res) => {
 
 if (process.env.WEBCODEX_NO_LISTEN !== '1') {
   server.listen(PORT, HOST, () => {
-    process.stdout.write(`WebCodex backend listening on http://${HOST}:${PORT}\n`);
+    process.stdout.write(`web-codex backend listening on http://${HOST}:${PORT}\n`);
   });
 }

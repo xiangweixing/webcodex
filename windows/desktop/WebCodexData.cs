@@ -27,7 +27,7 @@ namespace WebCodexDesktop {
   public static bool IsZh { get { return EffectiveLang == "zh"; } }
 
   static readonly Dictionary<string, string> Zh = new Dictionary<string, string> {
-   {"app.title", "WebCodex"},
+   {"app.title", "web-codex"},
    {"app.subtitle", "本地多项目 MCP 控制台"},
    {"nav.projects", "项目管理"},
    {"nav.tunnel", "隧道连接"},
@@ -61,7 +61,7 @@ namespace WebCodexDesktop {
    {"proj.openDir", "打开目录"},
    {"proj.edit", "编辑"},
    {"proj.remove", "移除"},
-   {"proj.removeConfirm", "确定移除项目「{0}」？仅从 WebCodex 列表移除，不会删除磁盘上的任何文件。"},
+   {"proj.removeConfirm", "确定移除项目「{0}」？仅从 web-codex 列表移除，不会删除磁盘上的任何文件。"},
    {"proj.removeTitle", "移除项目"},
    {"proj.dirMissing", "目录不存在或不可访问"},
    {"mode.readonly", "只读"},
@@ -126,19 +126,19 @@ namespace WebCodexDesktop {
    {"act.copiedDiff", "已复制 Diff 到剪贴板"},
    {"act.noDiff", "该记录未包含文本 Diff 快照。"},
    {"act.close", "关闭"},
-   {"tray.open", "打开 WebCodex"},
+   {"tray.open", "打开 web-codex"},
    {"tray.reconnect", "重连隧道"},
    {"tray.exit", "完全退出"},
-   {"tray.minimized", "WebCodex 已收起到系统托盘，后台与隧道继续运行。"},
+   {"tray.minimized", "web-codex 已收起到系统托盘，后台与隧道继续运行。"},
    {"err.title", "操作未完成"},
-   {"err.alreadyRunning", "WebCodex 已在运行，请从系统托盘打开。"},
+   {"err.alreadyRunning", "web-codex 已在运行，请从系统托盘打开。"},
    {"err.invalidTunnel", "请输入有效的 Tunnel ID（格式：tunnel_...）和运行时 API Key。"},
-   {"err.exitConfirm", "确定完全退出 WebCodex？这将停止托管的隧道和本地后台服务。"},
+   {"err.exitConfirm", "确定完全退出 web-codex？这将停止托管的隧道和本地后台服务。"},
    {"ready", "就绪"}
   };
 
   static readonly Dictionary<string, string> En = new Dictionary<string, string> {
-   {"app.title", "WebCodex"},
+   {"app.title", "web-codex"},
    {"app.subtitle", "Local Multi-Project MCP Console"},
    {"nav.projects", "Projects"},
    {"nav.tunnel", "Secure Tunnel"},
@@ -172,7 +172,7 @@ namespace WebCodexDesktop {
    {"proj.openDir", "Open Folder"},
    {"proj.edit", "Edit"},
    {"proj.remove", "Remove"},
-   {"proj.removeConfirm", "Remove project \"{0}\" from WebCodex? Files on disk will NOT be deleted."},
+   {"proj.removeConfirm", "Remove project \"{0}\" from web-codex? Files on disk will NOT be deleted."},
    {"proj.removeTitle", "Remove Project"},
    {"proj.dirMissing", "Directory missing or inaccessible"},
    {"mode.readonly", "Read-Only"},
@@ -237,14 +237,14 @@ namespace WebCodexDesktop {
    {"act.copiedDiff", "Diff copied to clipboard"},
    {"act.noDiff", "No text diff snapshot is available for this record."},
    {"act.close", "Close"},
-   {"tray.open", "Open WebCodex"},
+   {"tray.open", "Open web-codex"},
    {"tray.reconnect", "Reconnect Tunnel"},
    {"tray.exit", "Exit"},
-   {"tray.minimized", "WebCodex minimized to system tray. Backend & tunnel keep running."},
+   {"tray.minimized", "web-codex minimized to system tray. Backend & tunnel keep running."},
    {"err.title", "Action Failed"},
-   {"err.alreadyRunning", "WebCodex is already running. Open it from the system tray."},
+   {"err.alreadyRunning", "web-codex is already running. Open it from the system tray."},
    {"err.invalidTunnel", "Please enter a valid Tunnel ID (tunnel_...) and Runtime API Key."},
-   {"err.exitConfirm", "Exit WebCodex and stop the local backend and tunnel?"},
+   {"err.exitConfirm", "Exit web-codex and stop the local backend and tunnel?"},
    {"ready", "Ready"}
   };
 

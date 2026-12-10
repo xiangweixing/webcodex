@@ -115,7 +115,7 @@ try {
 
   const info = await rpc('tools/call', { name: 'server_info', arguments: {} });
   if (info.result?.isError || info.result?.structuredContent?.backend_online !== true) {
-    throw new Error('Local backend is offline. Start WebCodex.exe or node server.mjs first.');
+    throw new Error('Local backend is offline. Start windows/web-codex.exe, run web-codex up, or run node server.mjs first.');
   }
 
   const projects = await rpc('tools/call', { name: 'list_projects', arguments: {} });

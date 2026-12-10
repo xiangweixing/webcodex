@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "bin": {
-    "webcodex": "./linux/cli/webcodex.mjs"
+    "web-codex": "./linux/cli/web-codex.mjs"
   },
   "scripts": {
     "start": "node server.mjs",
-    "cli": "node linux/cli/webcodex.mjs",
+    "cli": "node linux/cli/web-codex.mjs",
     "mcp": "node tunnel/mcp-server.mjs",
     "docs:arch": "node scripts/update-architecture.mjs",
     "hooks:install": "git config core.hooksPath .githooks",

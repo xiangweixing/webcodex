@@ -22,7 +22,7 @@ const projectIdProp = strSchema('Approved project ID from list_projects (never a
 const TOOL_DEFS = [
   [
     'server_info',
-    'Check local WebCodex backend health, global write switch, and mounted project count.',
+    'Check local web-codex backend health, global write switch, and mounted project count.',
     objSchema(),
     true,
   ],
@@ -280,7 +280,7 @@ async function handleMessage(msg) {
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: 'web-codex', version: '1.0.0' },
       instructions:
-        'WebCodex provides multi-project local file access. Call list_projects first to see mounted project IDs and their permission modes (readonly, readwrite, or super). Read-only projects allow inspection and Git queries only; write/edit/delete operations require readwrite or super mode; run_project_command requires super mode. Use read_files before editing to obtain sha256 digests.',
+        'web-codex provides multi-project local file access. Call list_projects first to see mounted project IDs and their permission modes (readonly, readwrite, or super). Read-only projects allow inspection and Git queries only; write/edit/delete operations require readwrite or super mode; run_project_command requires super mode. Use read_files before editing to obtain sha256 digests.',
     });
   }
 

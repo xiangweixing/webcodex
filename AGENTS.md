@@ -1,4 +1,4 @@
-# WebCodex Workspace Rules
+# web-codex Workspace Rules
 
 ## Architecture Documentation Auto-Sync
 - After **any** source code modification in this repository (`core/`, `server.mjs`, `tunnel/`, `windows/`, `linux/`, `scripts/`, `test/`):

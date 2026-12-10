@@ -1,4 +1,4 @@
-# WebCodex 系统架构文档
+# web-codex 系统架构文档
 
 > 本文档结合手写架构总览与源码自动同步区块（`AUTO:BEGIN` ~ `AUTO:END`）。每次修改代码后，请运行 `npm run docs:arch`（或在构建 `build.cmd` 时自动触发）同步更新代码清单、HTTP 接口、MCP 工具与模块符号。
 
@@ -6,7 +6,7 @@
 
 ## 1. 系统总览
 
-**WebCodex** 是一个零外部 npm 依赖的本地多项目 MCP 桌面控制台，通过 **OpenAI Secure MCP Tunnel** 将本机多个代码仓库安全接入 **ChatGPT Web**，无需开放公网入站端口。
+**web-codex** 是一个零外部 npm 依赖的本地多项目 MCP 桌面控制台，通过 **OpenAI Secure MCP Tunnel** 将本机多个代码仓库安全接入 **ChatGPT Web**，无需开放公网入站端口。
 
 ```mermaid
 flowchart LR
@@ -16,8 +16,8 @@ flowchart LR
     MCP["tunnel/mcp-server.mjs<br/>(stdio JSON-RPC 2.0)"]
     Backend["server.mjs 本地后台<br/>(127.0.0.1:4317)"]
     Core["core/ 核心引擎<br/>(project-store + workspace-ops)"]
-    WinUI["windows/WebCodex.exe<br/>(Windows 原生 WPF + DPAPI)"]
-    LinuxCLI["linux/cli/webcodex.mjs<br/>(Linux CLI + AES-256-GCM)"]
+    WinUI["windows/web-codex.exe<br/>(Windows 原生 WPF + DPAPI)"]
+    LinuxCLI["linux/cli/web-codex.mjs<br/>(Linux CLI + AES-256-GCM)"]
     Store["data/projects.json<br/>& data/activity.json"]
 
     ChatGPT <-->|"Tunnel ID"| Cloud
@@ -37,8 +37,8 @@ flowchart LR
 ## 2. 分层架构与职责
 
 1. **平台专属控制层（非共享文件按 `windows/` 与 `linux/` 分治存放）**
-   - **Windows 桌面端（`windows/desktop/`，原生 WPF / .NET Framework 4.x）**：由 `windows/build.cmd` 编译生成 `windows/WebCodex.exe`，支持浅色/深色系统主题、中英双语、纯拖拽式三段权限胶囊（`ModeCapsule`）、高亮 Diff 详情窗（`ActivityDiffDialog`）、系统托盘常驻与 Windows DPAPI 密文自动重连。
-   - **Linux 命令行端（`linux/`，零依赖 Node.js 20+ CLI）**：由 `linux/cli/webcodex.mjs` 提供全功能双语命令行控制台（后台启停、多项目三段式权限、无回显隧道连接、`tunnel install` 官方 Linux 客户端下载、ANSI 彩色 Diff 查看与 `systemd --user` 常驻），使用 `linux/vault.mjs` 的 AES-256-GCM（`0600` 权限）实现密文状态持久化与启动自动重连。
+   - **Windows 桌面端（`windows/desktop/`，原生 WPF / .NET Framework 4.x）**：由 `windows/build.cmd` 编译生成 `windows/web-codex.exe`，支持浅色/深色系统主题、中英双语、纯拖拽式三段权限胶囊（`ModeCapsule`）、高亮 Diff 详情窗（`ActivityDiffDialog`）、系统托盘常驻与 Windows DPAPI 密文自动重连。
+   - **Linux 命令行端（`linux/`，零依赖 Node.js 20+ CLI）**：由 `linux/cli/web-codex.mjs` 提供全功能双语命令行控制台（后台启停、多项目三段式权限、无回显隧道连接、`tunnel install` 官方 Linux 客户端下载、ANSI 彩色 Diff 查看与 `systemd --user` 常驻），使用 `linux/vault.mjs` 的 AES-256-GCM（`0600` 权限）实现密文状态持久化与启动自动重连。
 
 2. **MCP 协议桥接层（`tunnel/mcp-server.mjs`）**
    - 标准 `stdio` JSON-RPC 2.0 MCP Server（兼容 `2025-11-25` ~ `2024-11-05`）。
@@ -80,16 +80,16 @@ flowchart LR
 | `windows/desktop/WebCodexWindow.cs` | 1981 | `Program`, `Theme`, `ModeCapsule`, `ProjectDialog`, `ActivityDiffDialog`, `MainWindow` |
 | `windows/desktop/build.ps1` | 63 | — |
 | `windows/start-tunnel.ps1` | 50 | — |
-| `linux/cli/webcodex.mjs` | 729 | — |
+| `linux/cli/web-codex.mjs` | 741 | — |
 | `linux/vault.mjs` | 123 | `redactSecret`, `LinuxTunnelVault` |
-| `linux/install.sh` | 42 | — |
+| `linux/install.sh` | 48 | — |
 | `linux/start-tunnel.sh` | 44 | — |
 | `scripts/update-architecture.mjs` | 174 | — |
 | `.githooks/pre-commit` | 27 | — |
 | `.githooks/prepare-commit-msg` | 56 | — |
 | `test/workspace-ops.test.mjs` | 196 | — |
 | `test/mcp-server.test.mjs` | 172 | — |
-| `test/cli-and-vault.test.mjs` | 145 | — |
+| `test/cli-and-vault.test.mjs` | 149 | — |
 
 ### 4.2 本地后台 HTTP API（`127.0.0.1:4317`）
 
@@ -111,7 +111,7 @@ flowchart LR
 
 | 工具名 | 类型 | 说明 |
 | --- | --- | --- |
-| `server_info` | 只读 | Check local WebCodex backend health, global write switch, and mounted project count. |
+| `server_info` | 只读 | Check local web-codex backend health, global write switch, and mounted project count. |
 | `list_projects` | 只读 | List all locally mounted projects, their IDs, permission modes (readonly / readwrite / super), and Git branches. |
 | `project_overview` | 只读 | Get top-level directory entries, manifest files, and Git branch/dirty status for a project. |
 | `list_files` | 只读 | List files and directories inside a project with optional subpath, depth, and glob filter. |

@@ -14,8 +14,8 @@ $icon = Join-Path $PSScriptRoot 'app.ico'
 $manifest = Join-Path $PSScriptRoot 'app.manifest'
 $windowsDir = Split-Path -Parent $PSScriptRoot
 $repoRoot = Split-Path -Parent $windowsDir
-$exe = Join-Path $windowsDir 'WebCodex.exe'
-$staging = Join-Path $PSScriptRoot ('WebCodex.build-' + [guid]::NewGuid().ToString('N') + '.exe')
+$exe = Join-Path $windowsDir 'web-codex.exe'
+$staging = Join-Path $PSScriptRoot ('web-codex.build-' + [guid]::NewGuid().ToString('N') + '.exe')
 
 try {
     & $compiler /nologo /target:winexe /main:WebCodexDesktop.Program /platform:anycpu /optimize+ /codepage:65001 /win32icon:$icon /win32manifest:$manifest `
@@ -30,16 +30,16 @@ try {
         /out:$staging $dataCs $winCs
 
     if ($LASTEXITCODE -ne 0) {
-        throw 'WebCodex.exe compilation failed.'
+        throw 'web-codex.exe compilation failed.'
     }
 
     try {
         Copy-Item -LiteralPath $staging -Destination $exe -Force -ErrorAction Stop
         Write-Host ('Built: ' + $exe) -ForegroundColor Green
     } catch {
-        $pending = Join-Path $windowsDir ('WebCodex.new-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.exe')
+        $pending = Join-Path $windowsDir ('web-codex.new-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.exe')
         Copy-Item -LiteralPath $staging -Destination $pending -ErrorAction Stop
-        Write-Host ('Built pending binary (WebCodex.exe is running): ' + $pending) -ForegroundColor Yellow
+        Write-Host ('Built pending binary (web-codex.exe is running): ' + $pending) -ForegroundColor Yellow
     }
 } finally {
     if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Force }

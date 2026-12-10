@@ -6,7 +6,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 CLIENT="$SCRIPT_DIR/bin/tunnel-client"
 
 if [ ! -x "$CLIENT" ]; then
-  echo "Error: $CLIENT not found. Run 'webcodex tunnel install' or 'bash linux/install.sh' first." >&2
+  echo "Error: $CLIENT not found. Run 'web-codex tunnel install' or 'bash linux/install.sh' first." >&2
   exit 1
 fi
 

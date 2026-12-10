@@ -45,13 +45,13 @@ export class PolicyError extends Error {
 export function assertCanWrite(cfg, project) {
   if (!cfg.globalWriteEnabled) {
     throw new PolicyError(
-      'Global write switch is disabled in WebCodex Desktop. Enable it to allow modifications.',
+      'Global write switch is disabled in web-codex. Enable it to allow modifications.',
       'READ_ONLY_DENIED',
     );
   }
   if (project.mode === 'readonly') {
     throw new PolicyError(
-      `Project '${project.id}' is in Read-Only mode. Switch it to Read-Write or Super Mode in WebCodex Desktop to modify files.`,
+      `Project '${project.id}' is in Read-Only mode. Switch it to Read-Write or Super Mode in web-codex to modify files.`,
       'READ_ONLY_DENIED',
     );
   }

@@ -31,7 +31,7 @@ namespace WebCodexDesktop {
      var settings = Data.ReadDesktopSettings();
      var lang = Data.S(settings, "language");
      if (!string.IsNullOrEmpty(lang)) I18n.Preference = lang;
-     MessageBox.Show(I18n.T("err.alreadyRunning"), "WebCodex");
+     MessageBox.Show(I18n.T("err.alreadyRunning"), "web-codex");
      return;
     }
     var app = new Application();
@@ -791,7 +791,7 @@ namespace WebCodexDesktop {
 
    double waW = SystemParameters.WorkArea.Width > 0 ? SystemParameters.WorkArea.Width : 1280;
    double waH = SystemParameters.WorkArea.Height > 0 ? SystemParameters.WorkArea.Height : 800;
-   Title = "WebCodex";
+   Title = "web-codex";
    MinWidth = Math.Min(880, waW * 0.9);
    MinHeight = Math.Min(580, waH * 0.85);
    Width = Math.Min(1160, waW * 0.94);
@@ -848,7 +848,7 @@ namespace WebCodexDesktop {
     Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(Path.Combine(Data.Root, "windows", "desktop", "app-icon.png"))),
     Width = 28, Height = 28, Margin = new Thickness(0, 0, 10, 0)
    });
-   brandRow.Children.Add(Theme.Text("WebCodex", 19, "Ink", true));
+   brandRow.Children.Add(Theme.Text("web-codex", 19, "Ink", true));
    brand.Children.Add(brandRow);
    side.Children.Add(brand);
 
@@ -985,7 +985,7 @@ namespace WebCodexDesktop {
   void SetupTray() {
    tray = new Forms.NotifyIcon {
     Icon = new System.Drawing.Icon(Path.Combine(Data.Root, "windows", "desktop", "app.ico")),
-    Text = "WebCodex",
+    Text = "web-codex",
     Visible = true
    };
    RebuildTrayMenu();
@@ -994,7 +994,7 @@ namespace WebCodexDesktop {
     if (!quitting) {
      e.Cancel = true;
      Hide();
-     tray.ShowBalloonTip(2000, "WebCodex", I18n.T("tray.minimized"), Forms.ToolTipIcon.Info);
+     tray.ShowBalloonTip(2000, "web-codex", I18n.T("tray.minimized"), Forms.ToolTipIcon.Info);
     }
    };
   }
@@ -1690,7 +1690,7 @@ namespace WebCodexDesktop {
 
   async void ExitApp() {
    if (quitting) return;
-   if (MessageBox.Show(this, I18n.T("err.exitConfirm"), "WebCodex", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+   if (MessageBox.Show(this, I18n.T("err.exitConfirm"), "web-codex", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
    quitting = true;
    pollTimer.Stop();
    try {
@@ -1869,7 +1869,7 @@ namespace WebCodexDesktop {
    if (tunnelBusy || TunnelRunning()) return;
    if (!Regex.IsMatch(id ?? "", @"^tunnel_[a-zA-Z0-9_-]+$") || string.IsNullOrWhiteSpace(secret)) {
     Notice(I18n.T("err.invalidTunnel"));
-    if (page == 1) MessageBox.Show(this, I18n.T("err.invalidTunnel"), "WebCodex");
+    if (page == 1) MessageBox.Show(this, I18n.T("err.invalidTunnel"), "web-codex");
     return;
    }
    tunnelBusy = true;

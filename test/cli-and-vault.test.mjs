@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { LinuxTunnelVault, redactSecret } from '../linux/vault.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CLI = path.join(ROOT, 'linux', 'cli', 'webcodex.mjs');
+const CLI = path.join(ROOT, 'linux', 'cli', 'web-codex.mjs');
 
 test('LinuxTunnelVault encrypts, decrypts, detects tampering, and redacts secrets', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'webcodex-vault-'));
@@ -93,6 +93,10 @@ test('Linux CLI manages projects, modes, global write switch, activity, and colo
       } catch {}
       await new Promise((r) => setTimeout(r, 100));
     }
+
+    // Verify CLI help uses web-codex
+    const helpOut = runCli(['--help']);
+    assert.match(helpOut, /Usage: web-codex/);
 
     // Add project (defaults to readonly)
     const addOut = runCli(['projects', 'add', repoDir, '--id', 'demo']);
