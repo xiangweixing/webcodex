@@ -77,7 +77,7 @@ flowchart LR
 | `tunnel/mcp-server.mjs` | 345 | — |
 | `tunnel/test-local.mjs` | 159 | — |
 | `windows/desktop/WebCodexData.cs` | 585 | `I18n`, `TunnelState`, `TunnelVault`, `Data`, `HealthClient`, `ModernFolderPicker`, `FileOpenDialogRCW`, `SelfTest` |
-| `windows/desktop/WebCodexWindow.cs` | 1981 | `Program`, `Theme`, `ModeCapsule`, `ProjectDialog`, `ActivityDiffDialog`, `MainWindow` |
+| `windows/desktop/WebCodexWindow.cs` | 1993 | `Program`, `Theme`, `ModeCapsule`, `ProjectDialog`, `ActivityTimestamp`, `ActivityDiffDialog`, `MainWindow` |
 | `windows/desktop/build.ps1` | 63 | — |
 | `windows/start-tunnel.ps1` | 50 | — |
 | `linux/cli/web-codex.mjs` | 741 | — |

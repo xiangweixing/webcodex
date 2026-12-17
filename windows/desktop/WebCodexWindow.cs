@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -586,6 +587,18 @@ namespace WebCodexDesktop {
   }
  }
 
+ static class ActivityTimestamp {
+  public static string Format(string timestamp, string format, TimeZoneInfo timeZone) {
+   DateTimeOffset parsed;
+   if (string.IsNullOrEmpty(timestamp) || timestamp.Length < 19 ||
+       !DateTimeOffset.TryParse(timestamp, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out parsed)) {
+    return timestamp;
+   }
+
+   return TimeZoneInfo.ConvertTime(parsed, timeZone).ToString(format, CultureInfo.InvariantCulture);
+  }
+ }
+
  sealed class ActivityDiffDialog : Window {
   public ActivityDiffDialog(Dictionary<string, object> item, Action<string> onNotice) {
    Title = I18n.T("act.diffTitle");
@@ -607,8 +620,7 @@ namespace WebCodexDesktop {
    var projectName = Data.S(item, "projectName");
    var tool = Data.S(item, "tool");
    var target = Data.S(item, "target");
-   var at = Data.S(item, "at");
-   if (at.Length >= 19) at = at.Substring(0, 19).Replace("T", " ");
+   var at = ActivityTimestamp.Format(Data.S(item, "at"), "yyyy-MM-dd HH:mm:ss", TimeZoneInfo.Local);
    var diffText = Data.S(item, "diff");
 
    int added = 0, removed = 0;
@@ -1518,9 +1530,9 @@ namespace WebCodexDesktop {
      rightCol.Children.Add(viewLbl);
     }
 
-    var at = Data.S(item, "at");
-    if (at.Length >= 19) at = at.Substring(11, 8);
+    var at = ActivityTimestamp.Format(Data.S(item, "at"), "yy-MM-dd\nHH:mm:ss", TimeZoneInfo.Local);
     var timeTxt = Theme.Text(at, 11.5, "Muted");
+    timeTxt.TextAlignment = TextAlignment.Right;
     timeTxt.FontFamily = Theme.MonoFont;
     timeTxt.VerticalAlignment = VerticalAlignment.Center;
     rightCol.Children.Add(timeTxt);
