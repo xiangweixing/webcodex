@@ -71,25 +71,22 @@ flowchart LR
 
 | 文件路径 | 行数 | 导出符号 / 核心类 |
 | --- | ---: | --- |
-| `server.mjs` | 453 | `dispatchMcpTool` |
-| `core/project-store.mjs` | 313 | `VALID_MODES`, `DEFAULT_BACKEND_URL`, `normalizeMode`, `derivePermissions`, `isSamePath`, `isPathInside`, `validateProjectDirectory`, `canonicalDir`, `normalizeProjectId`, `resolveSafeProjectPath`, `ProjectStore` |
-| `core/workspace-ops.mjs` | 1111 | `PolicyError`, `assertCanWrite`, `assertCanExec`, `buildUnifiedDiff`, `getGitSummary`, `getProjectOverview`, `listProjectFiles`, `readProjectFiles`, `searchProjectText`, `writeProjectFile`, `applyTextEdits`, `applyProjectPatch`, `moveOrCopyPath`, `deleteProjectPaths`, `gitStatus`, `gitDiff`, `runProjectCommand` |
+| `server.mjs` | 522 | `dispatchMcpTool` |
+| `core/project-store.mjs` | 323 | `VALID_MODES`, `DEFAULT_BACKEND_URL`, `normalizeMode`, `derivePermissions`, `isSamePath`, `isPathInside`, `validateProjectDirectory`, `canonicalDir`, `normalizeProjectId`, `resolveSafeProjectPath`, `atomicWriteFile`, `ProjectStore` |
+| `core/workspace-ops.mjs` | 1104 | `PolicyError`, `assertCanWrite`, `assertCanExec`, `buildUnifiedDiff`, `getGitSummary`, `getProjectOverview`, `listProjectFiles`, `readProjectFiles`, `searchProjectText`, `writeProjectFile`, `applyTextEdits`, `applyProjectPatch`, `moveOrCopyPath`, `deleteProjectPaths`, `gitStatus`, `gitDiff`, `runProjectCommand` |
 | `tunnel/mcp-server.mjs` | 345 | — |
 | `tunnel/test-local.mjs` | 159 | — |
-| `windows/desktop/WebCodexData.cs` | 585 | `I18n`, `TunnelState`, `TunnelVault`, `Data`, `HealthClient`, `ModernFolderPicker`, `FileOpenDialogRCW`, `SelfTest` |
-| `windows/desktop/WebCodexWindow.cs` | 1993 | `Program`, `Theme`, `ModeCapsule`, `ProjectDialog`, `ActivityTimestamp`, `ActivityDiffDialog`, `MainWindow` |
+| `windows/desktop/WebCodexData.cs` | 591 | `I18n`, `TunnelState`, `TunnelVault`, `Data`, `HealthClient`, `ModernFolderPicker`, `FileOpenDialogRCW`, `SelfTest` |
+| `windows/desktop/WebCodexWindow.cs` | 2049 | `Program`, `Theme`, `ModeCapsule`, `ProjectDialog`, `ActivityTimestamp`, `ActivityDiffDialog`, `MainWindow` |
 | `windows/desktop/build.ps1` | 63 | — |
-| `windows/start-tunnel.ps1` | 50 | — |
 | `linux/cli/web-codex.mjs` | 741 | — |
 | `linux/vault.mjs` | 123 | `redactSecret`, `LinuxTunnelVault` |
 | `linux/install.sh` | 48 | — |
-| `linux/start-tunnel.sh` | 44 | — |
-| `scripts/update-architecture.mjs` | 174 | — |
+| `scripts/update-architecture.mjs` | 171 | — |
 | `.githooks/pre-commit` | 27 | — |
 | `.githooks/prepare-commit-msg` | 56 | — |
-| `test/workspace-ops.test.mjs` | 196 | — |
-| `test/mcp-server.test.mjs` | 172 | — |
-| `test/cli-and-vault.test.mjs` | 149 | — |
+| `test/core.test.mjs` | 206 | — |
+| `test/integration.test.mjs` | 200 | — |
 
 ### 4.2 本地后台 HTTP API（`127.0.0.1:4317`）
 

@@ -14,17 +14,14 @@ const SOURCE_FILES = [
   'windows/desktop/WebCodexData.cs',
   'windows/desktop/WebCodexWindow.cs',
   'windows/desktop/build.ps1',
-  'windows/start-tunnel.ps1',
   'linux/cli/web-codex.mjs',
   'linux/vault.mjs',
   'linux/install.sh',
-  'linux/start-tunnel.sh',
   'scripts/update-architecture.mjs',
   '.githooks/pre-commit',
   '.githooks/prepare-commit-msg',
-  'test/workspace-ops.test.mjs',
-  'test/mcp-server.test.mjs',
-  'test/cli-and-vault.test.mjs',
+  'test/core.test.mjs',
+  'test/integration.test.mjs',
 ];
 
 function countLines(filePath) {

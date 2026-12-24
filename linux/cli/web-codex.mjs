@@ -44,55 +44,55 @@ function detectLang() {
 
 const MSG = {
   zh: {
-    online: 'åœ¨çº¿',
-    offline: 'ç¦»çº¿',
-    ready: 'å·²å°±ç»ª',
-    disconnected: 'æœªè¿žæŽ¥',
-    readonly: 'åªè¯»',
-    readwrite: 'è¯»å†™',
-    super: 'è¶…çº§',
-    backendStarted: 'æœ¬åœ°åŽå°æœåŠ¡å·²å¯åŠ¨',
-    backendStopped: 'æœ¬åœ°åŽå°æœåŠ¡å·²åœæ­¢',
-    tunnelStarted: 'éš§é“å·²å°±ç»ªï¼ŒçŠ¶æ€å·²é€šè¿‡ AES-256-GCM å¯†æ–‡ä¿å­˜ã€‚',
-    tunnelStopped: 'éš§é“å·²æ–­å¼€ã€‚',
-    tunnelCleared: 'å·²æ¸…é™¤å¯†æ–‡éš§é“çŠ¶æ€ã€‚',
-    noProjects: 'å°šæœªæŒ‚è½½ä»»ä½•æœ¬åœ°é¡¹ç›®ã€‚ä½¿ç”¨ `web-codex projects add <ç›®å½•>` æ·»åŠ ï¼ˆé»˜è®¤åªè¯»ï¼‰ã€‚',
-    noActivity: 'æš‚æ— æ“ä½œæ—¥å¿—ã€‚',
-    noDiff: 'è¯¥è®°å½•æ²¡æœ‰å¯ç”¨çš„æ–‡æœ¬ Diff å¿«ç…§ã€‚',
-    help: `web-codex Linux å‘½ä»¤è¡ŒæŽ§åˆ¶å°
+    online: '在线',
+    offline: '离线',
+    ready: '已就绪',
+    disconnected: '未连接',
+    readonly: '只读',
+    readwrite: '读写',
+    super: '超级',
+    backendStarted: '本地后台服务已启动',
+    backendStopped: '本地后台服务已停止',
+    tunnelStarted: '隧道已就绪，状态已通过 AES-256-GCM 密文保存。',
+    tunnelStopped: '隧道已断开。',
+    tunnelCleared: '已清除密文隧道状态。',
+    noProjects: '尚未挂载任何本地项目。使用 `web-codex projects add <目录>` 添加（默认只读）。',
+    noActivity: '暂无操作日志。',
+    noDiff: '该记录没有可用的文本 Diff 快照。',
+    help: `web-codex Linux 命令行控制台
 
-ç”¨æ³•: web-codex [--lang zh|en] <å‘½ä»¤> [å‚æ•°]
+用法: web-codex [--lang zh|en] <命令> [参数]
 
-æœåŠ¡ä¸ŽçŠ¶æ€:
-  up | start                        å¯åŠ¨æœ¬åœ°åŽå°æœåŠ¡ï¼Œå¹¶è‡ªåŠ¨é‡è¿žå·²å¯†æ–‡ä¿å­˜çš„éš§é“
-  down | stop                       åœæ­¢æ‰˜ç®¡çš„éš§é“å’Œæœ¬åœ°åŽå°æœåŠ¡
-  status                            æŸ¥çœ‹åŽå°ã€éš§é“ã€å…¨å±€å†™å¼€å…³ä¸Žå·²æŒ‚è½½é¡¹ç›®çŠ¶æ€
-  write <on|off>                    å¼€å¯æˆ–å…³é—­å…¨å±€æ–‡ä»¶ä¿®æ”¹æ€»å¼€å…³
+服务与状态:
+  up | start                        启动本地后台服务，并自动重连已密文保存的隧道
+  down | stop                       停止托管的隧道和本地后台服务
+  status                            查看后台、隧道、全局写开关与已挂载项目状态
+  write <on|off>                    开启或关闭全局文件修改总开关
 
-å¤šé¡¹ç›®ç®¡ç†:
-  projects list                     åˆ—å‡ºæ‰€æœ‰æŒ‚è½½é¡¹ç›®åŠæƒé™æ¡£ä½
-  projects add <ç›®å½•> [--id <id>] [--name <å>] [--mode readonly|readwrite|super]
-                                    æŒ‚è½½æ–°é¡¹ç›®ï¼ˆæœªæŒ‡å®š --mode æ—¶é»˜è®¤åªè¯»ï¼‰
+多项目管理:
+  projects list                     列出所有挂载项目及权限档位
+  projects add <目录> [--id <id>] [--name <名>] [--mode readonly|readwrite|super]
+                                    挂载新项目（未指定 --mode 时默认只读）
   projects mode <id> <readonly|readwrite|super>
-                                    åˆ‡æ¢é¡¹ç›®ä¸‰æ®µå¼æƒé™ï¼ˆç°:åªè¯» / è“:è¯»å†™ / ç»¿:è¶…çº§ï¼‰
-  projects remove <id>              ä»Žåˆ—è¡¨ç§»é™¤é¡¹ç›®ï¼ˆä¸åˆ é™¤ç£ç›˜æ–‡ä»¶ï¼‰
+                                    切换项目三段式权限（灰:只读 / 蓝:读写 / 绿:超级）
+  projects remove <id>              从列表移除项目（不删除磁盘文件）
 
 OpenAI Secure MCP Tunnel:
-  tunnel install                    è‡ªåŠ¨ä¸‹è½½å¹¶å®‰è£…å®˜æ–¹ Linux tunnel-client
-  tunnel connect [--id tunnel_...]  è¿žæŽ¥éš§é“ï¼ˆæ— å›žæ˜¾è¾“å…¥ API Keyï¼ŒæˆåŠŸåŽå¯†æ–‡ä¿å­˜ï¼‰
-  tunnel disconnect                 æ–­å¼€éš§é“
-  tunnel status                     æŸ¥çœ‹éš§é“å°±ç»ªä¸Žå¯†æ–‡ä¿å­˜çŠ¶æ€
-  tunnel test                       è¿è¡Œå®˜æ–¹æœ¬åœ°ä»£ç†ç«¯åˆ°ç«¯é“¾è·¯è‡ªæ£€ï¼ˆå…å¯†é’¥ï¼‰
-  tunnel clear                      æ¸…é™¤å¯†æ–‡ä¿å­˜çš„éš§é“å‡­æ®
+  tunnel install                    自动下载并安装官方 Linux tunnel-client
+  tunnel connect [--id tunnel_...]  连接隧道（无回显输入 API Key，成功后密文保存）
+  tunnel disconnect                 断开隧道
+  tunnel status                     查看隧道就绪与密文保存状态
+  tunnel test                       运行官方本地代理端到端链路自检（免密钥）
+  tunnel clear                      清除密文保存的隧道凭据
 
-å®¡è®¡æ—¥å¿—ä¸Ž Diff:
+审计日志与 Diff:
   activity [--project <id>] [--filter all|changes|blocked] [--limit 20]
-                                    æŸ¥çœ‹å®žæ—¶ MCP æ“ä½œå®¡è®¡è®°å½•
-  diff [<id> | --latest]            å½©è‰²é«˜äº®æŸ¥çœ‹æŒ‡å®šï¼ˆæˆ–æœ€è¿‘ä¸€æ¬¡ï¼‰ä¿®æ”¹è®°å½•çš„ Unified Diff
+                                    查看实时 MCP 操作审计记录
+  diff [<id> | --latest]            彩色高亮查看指定（或最近一次）修改记录的 Unified Diff
 
-åŽå°å¸¸é©»æœåŠ¡:
-  systemd install                   å®‰è£…å¹¶å¯ç”¨ç”¨æˆ·çº§ systemd æœåŠ¡ (~/.config/systemd/user/web-codex.service)
-  systemd uninstall                 åœæ­¢å¹¶ç§»é™¤ç”¨æˆ·çº§ systemd æœåŠ¡`,
+后台常驻服务:
+  systemd install                   安装并启用用户级 systemd 服务 (~/.config/systemd/user/web-codex.service)
+  systemd uninstall                 停止并移除用户级 systemd 服务`,
   },
   en: {
     online: 'Online',
@@ -469,8 +469,8 @@ async function cmdStatus() {
   const backendOk = await isBackendOnline();
   const tunnelOk = await isTunnelReady();
   console.log(`${C.bold}web-codex${C.reset} (${BACKEND_URL})`);
-  console.log(`  Backend : ${backendOk ? `${C.green}â— ${t('online')}${C.reset}` : `${C.red}â—‹ ${t('offline')}${C.reset}`}`);
-  console.log(`  Tunnel  : ${tunnelOk ? `${C.green}âœ“ ${t('ready')}${C.reset}` : `${C.gray}â—‹ ${t('disconnected')}${C.reset}`}${vault.hasSavedState() ? ` ${C.dim}(encrypted state saved)${C.reset}` : ''}`);
+  console.log(`  Backend : ${backendOk ? `${C.green}● ${t('online')}${C.reset}` : `${C.red}○ ${t('offline')}${C.reset}`}`);
+  console.log(`  Tunnel  : ${tunnelOk ? `${C.green}✓ ${t('ready')}${C.reset}` : `${C.gray}○ ${t('disconnected')}${C.reset}`}${vault.hasSavedState() ? ` ${C.dim}(encrypted state saved)${C.reset}` : ''}`);
   if (!backendOk) return;
   const st = await api('/state');
   console.log(`  Writes  : ${st.globalWriteEnabled ? `${C.green}ON${C.reset}` : `${C.yellow}OFF${C.reset}`}`);
@@ -551,13 +551,13 @@ async function main() {
 
   if (cmd === 'up' || cmd === 'start') {
     await startBackend();
-    console.log(`${C.green}âœ“${C.reset} ${t('backendStarted')} (${BACKEND_URL})`);
+    console.log(`${C.green}✓${C.reset} ${t('backendStarted')} (${BACKEND_URL})`);
     if (vault.hasSavedState() && !(await isTunnelReady())) {
       try {
         const saved = vault.loadState();
         if (saved && saved.autoConnect && saved.tunnelId && saved.apiKey) {
           await connectTunnel(saved.tunnelId, saved.apiKey, false);
-          console.log(`${C.green}âœ“${C.reset} ${t('tunnelStarted')}`);
+          console.log(`${C.green}✓${C.reset} ${t('tunnelStarted')}`);
         }
       } catch (e) {
         console.error(`${C.yellow}! Auto-connect tunnel failed:${C.reset} ${e.message}`);
@@ -567,10 +567,10 @@ async function main() {
   }
 
   if (cmd === 'down' || cmd === 'stop') {
-    if (stopManagedTunnel()) console.log(`${C.gray}â—‹${C.reset} ${t('tunnelStopped')}`);
+    if (stopManagedTunnel()) console.log(`${C.gray}○${C.reset} ${t('tunnelStopped')}`);
     if (await isBackendOnline()) {
       await api('/shutdown', 'POST');
-      console.log(`${C.gray}â—‹${C.reset} ${t('backendStopped')}`);
+      console.log(`${C.gray}○${C.reset} ${t('backendStopped')}`);
     }
     return;
   }
@@ -609,21 +609,21 @@ async function main() {
         mode: flags.mode || 'readonly',
       });
       const p = created.project;
-      console.log(`${C.green}âœ“${C.reset} Added ${modeBadge(p.mode)} ${C.bold}${p.id}${C.reset} -> ${p.directory}`);
+      console.log(`${C.green}✓${C.reset} Added ${modeBadge(p.mode)} ${C.bold}${p.id}${C.reset} -> ${p.directory}`);
       return;
     }
     if (sub === 'mode') {
       const [id, mode] = rest;
       if (!id || !mode) throw new Error('Usage: web-codex projects mode <id> <readonly|readwrite|super>');
       const res = await api(`/projects/${encodeURIComponent(id)}`, 'PUT', { mode });
-      console.log(`${C.green}âœ“${C.reset} Updated ${C.bold}${res.project.id}${C.reset} -> ${modeBadge(res.project.mode)}`);
+      console.log(`${C.green}✓${C.reset} Updated ${C.bold}${res.project.id}${C.reset} -> ${modeBadge(res.project.mode)}`);
       return;
     }
     if (sub === 'remove' || sub === 'rm') {
       const id = rest[0];
       if (!id) throw new Error('Usage: web-codex projects remove <id>');
       await api(`/projects/${encodeURIComponent(id)}`, 'DELETE');
-      console.log(`${C.green}âœ“${C.reset} Removed ${id}`);
+      console.log(`${C.green}✓${C.reset} Removed ${id}`);
       return;
     }
     throw new Error(`Unknown projects subcommand: ${sub}`);
@@ -649,24 +649,24 @@ async function main() {
       if (!tid) tid = await promptLine('Tunnel ID (tunnel_...): ');
       if (!key) key = await promptSecret('Runtime API Key (hidden): ');
       await connectTunnel(tid, key, true);
-      console.log(`${C.green}âœ“${C.reset} ${t('tunnelStarted')}`);
+      console.log(`${C.green}✓${C.reset} ${t('tunnelStarted')}`);
       return;
     }
     if (sub === 'disconnect') {
       stopManagedTunnel();
-      console.log(`${C.gray}â—‹${C.reset} ${t('tunnelStopped')}`);
+      console.log(`${C.gray}○${C.reset} ${t('tunnelStopped')}`);
       return;
     }
     if (sub === 'clear') {
       vault.clearState();
-      console.log(`${C.green}âœ“${C.reset} ${t('tunnelCleared')}`);
+      console.log(`${C.green}✓${C.reset} ${t('tunnelCleared')}`);
       return;
     }
     if (sub === 'status') {
       const ready = await isTunnelReady();
-      console.log(`Tunnel  : ${ready ? `${C.green}âœ“ ${t('ready')}${C.reset}` : `${C.gray}â—‹ ${t('disconnected')}${C.reset}`}`);
+      console.log(`Tunnel  : ${ready ? `${C.green}✓ ${t('ready')}${C.reset}` : `${C.gray}○ ${t('disconnected')}${C.reset}`}`);
       console.log(`Vault   : ${vault.hasSavedState() ? `${C.green}Encrypted state saved${C.reset}` : `${C.dim}Empty${C.reset}`}`);
-      console.log(`Binary  : ${resolveTunnelBinary() || '(not installed â€” run `web-codex tunnel install`)'}`);
+      console.log(`Binary  : ${resolveTunnelBinary() || '(not installed — run `web-codex tunnel install`)'}`);
       return;
     }
     if (sub === 'test') {
@@ -697,7 +697,7 @@ async function main() {
           : '';
       const diffHint = item.hasDiff ? ` ${C.cyan}[diff:${item.id.slice(0, 8)}]${C.reset}` : '';
       const statusCol = item.status === 'ok' ? (item.category === 'write' ? C.blue : C.dim) : item.status === 'blocked' ? C.yellow : C.red;
-      console.log(`${C.dim}${time}${C.reset} ${statusCol}[${item.status}/${item.category}]${C.reset} ${C.bold}${item.projectName}${C.reset} Â· ${item.tool} ${C.dim}${item.target || ''}${C.reset}${stat}${diffHint}`);
+      console.log(`${C.dim}${time}${C.reset} ${statusCol}[${item.status}/${item.category}]${C.reset} ${C.bold}${item.projectName}${C.reset} · ${item.tool} ${C.dim}${item.target || ''}${C.reset}${stat}${diffHint}`);
     }
     return;
   }
@@ -719,7 +719,7 @@ async function main() {
     }
     const detail = await api(`/activity/${encodeURIComponent(targetId)}`);
     const item = detail.item;
-    console.log(`${C.bold}${item.projectName} Â· ${item.tool}${C.reset} ${C.dim}(${item.at})${C.reset}`);
+    console.log(`${C.bold}${item.projectName} · ${item.tool}${C.reset} ${C.dim}(${item.at})${C.reset}`);
     if (item.target) console.log(`${C.dim}${item.target}${C.reset}`);
     console.log('');
     renderColoredDiff(item.diff);

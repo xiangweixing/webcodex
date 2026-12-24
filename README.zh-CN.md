@@ -23,7 +23,7 @@
 
 ### Windows（原生 WPF 桌面版）
 
-1. 运行 `windows\build.cmd` 编译生成 **`windows\web-codex.exe`** 后双击启动（需 **Node.js 20+**；若旧版 `CodexTeam.exe` 仍在托盘占用 `4317` 端口，请先将其退出）。
+1. 运行 `windows\build.cmd` 编译生成 **`windows\web-codex.exe`** 后双击启动（需 **Node.js 20+**）。
 2. 在 **项目管理** 页点击 **「＋ 添加项目」** 选择本地文件夹。新项目默认处于 **灰色「只读」** 状态；拖动项目卡片右侧的三段式滑动胶囊即可切换 **只读 / 读写 / 超级**。
 3. 打开 **隧道连接** 页，填入 `Tunnel ID` 和运行时 API Key 并点击 **「连接隧道」**，就绪后自动通过 Windows DPAPI 加密保存，下次打开自动重连。
 

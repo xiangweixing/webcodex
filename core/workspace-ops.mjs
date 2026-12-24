@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
-import { resolveSafeProjectPath, canonicalDir, isPathInside } from './project-store.mjs';
+import { resolveSafeProjectPath, canonicalDir, isPathInside, isSamePath, atomicWriteFile } from './project-store.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -85,6 +85,10 @@ function splitNormLines(text) {
   const lines = norm.split('\n');
   if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
   return lines;
+}
+
+function truncateDiff(diffText, maxChars = 32000) {
+  return diffText.length > maxChars ? `${diffText.slice(0, maxChars)}\n... (diff truncated)` : diffText;
 }
 
 export function buildUnifiedDiff(relPath, beforeText, afterText, contextLines = 3) {
@@ -241,31 +245,8 @@ export function buildUnifiedDiff(relPath, beforeText, afterText, contextLines = 
     }
   }
 
-  let diffText = out.join('\n');
-  if (diffText.length > 32000) {
-    diffText = diffText.slice(0, 32000) + '\n... (diff truncated)';
-  }
+  const diffText = truncateDiff(out.join('\n'));
   return { diff: diffText, added, removed };
-}
-
-function atomicWriteFile(filePath, contentBuffer) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  const tmp = `${filePath}.webcodex-tmp-${process.pid}-${Date.now()}`;
-  fs.writeFileSync(tmp, contentBuffer);
-  for (let attempt = 0; ; attempt++) {
-    try {
-      fs.renameSync(tmp, filePath);
-      break;
-    } catch (e) {
-      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code) || attempt >= 5) {
-        try {
-          fs.unlinkSync(tmp);
-        } catch {}
-        throw e;
-      }
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30 * (attempt + 1));
-    }
-  }
 }
 
 function globToRegex(glob) {
@@ -579,29 +560,27 @@ export function writeProjectFile(cfg, project, opts) {
   if (mode === 'create' && exists) {
     throw new Error(`File already exists: ${relativePath} (mode=create prevents overwriting).`);
   }
-  if (exists && fs.statSync(targetReal).isDirectory()) {
-    throw new Error(`Target is a directory: ${relativePath}`);
+  let prevBuf = null;
+  if (exists) {
+    if (fs.statSync(targetReal).isDirectory()) {
+      throw new Error(`Target is a directory: ${relativePath}`);
+    }
+    prevBuf = fs.readFileSync(targetReal);
   }
   if (opts.expected_sha256) {
     if (!exists) {
       throw new Error(`expected_sha256 provided, but file does not exist: ${relativePath}`);
     }
-    const currentHash = sha256Buffer(fs.readFileSync(targetReal));
-    if (currentHash !== opts.expected_sha256) {
+    if (sha256Buffer(prevBuf) !== opts.expected_sha256) {
       throw new Error(`SHA-256 mismatch for ${relativePath}. Re-read the file before writing.`);
     }
   }
 
-  let beforeText = null;
-  if (exists) {
-    const prevBuf = fs.readFileSync(targetReal);
-    beforeText = looksBinary(prevBuf) ? null : prevBuf.toString('utf8');
+  if (mode === 'append' && prevBuf && looksBinary(prevBuf)) {
+    throw new Error(`Cannot append text to binary file: ${relativePath}`);
   }
-
-  let nextText = opts.content;
-  if (mode === 'append' && exists) {
-    nextText = fs.readFileSync(targetReal, 'utf8') + opts.content;
-  }
+  const beforeText = prevBuf && !looksBinary(prevBuf) ? prevBuf.toString('utf8') : null;
+  const nextText = mode === 'append' && prevBuf ? prevBuf.toString('utf8') + opts.content : opts.content;
   const nextBuf = Buffer.from(nextText, 'utf8');
   atomicWriteFile(targetReal, nextBuf);
   const diffInfo = buildUnifiedDiff(relativePath, beforeText, nextText);
@@ -671,7 +650,7 @@ export function applyTextEdits(cfg, project, opts) {
         `Edit #${i + 1}: old_text matched ${count} times in ${relativePath}. Provide more context or set replace_all=true.`,
       );
     }
-    working = edit.replace_all === true ? working.split(oldNorm).join(newNorm) : working.replace(oldNorm, newNorm);
+    working = edit.replace_all === true ? working.split(oldNorm).join(newNorm) : working.replace(oldNorm, () => newNorm);
     applied.push({ index: i, replacements: edit.replace_all === true ? count : 1 });
   }
 
@@ -747,8 +726,8 @@ function parseUnifiedDiff(patchText) {
   let i = 0;
   while (i < lines.length) {
     if (lines[i].startsWith('--- ') && i + 1 < lines.length && lines[i + 1].startsWith('+++ ')) {
-      const oldHeader = lines[i].slice(4).trim().replace(/^a\//, '');
-      const newHeader = lines[i + 1].slice(4).trim().replace(/^b\//, '');
+      const oldHeader = lines[i].slice(4).split('\t')[0].trim().replace(/^a\//, '');
+      const newHeader = lines[i + 1].slice(4).split('\t')[0].trim().replace(/^b\//, '');
       i += 2;
       const hunks = [];
       while (i < lines.length && !lines[i].startsWith('--- ') && !lines[i].startsWith('diff --git ')) {
@@ -816,7 +795,7 @@ function applyHunksToText(originalText, hunks, filePath) {
     if (count > 1) {
       throw new Error(`Patch hunk #${h + 1} matched ${count} places in ${filePath}; provide more surrounding context.`);
     }
-    working = working.replace(oldBlock, newBlock);
+    working = working.replace(oldBlock, () => newBlock);
   }
   return useCrlf ? working.replace(/\n/g, '\r\n') : working;
 }
@@ -885,10 +864,7 @@ export function applyProjectPatch(cfg, project, opts) {
     }
   }
 
-  let combinedDiff = diffChunks.join('\n\n');
-  if (combinedDiff.length > 32000) {
-    combinedDiff = combinedDiff.slice(0, 32000) + '\n... (diff truncated)';
-  }
+  const combinedDiff = truncateDiff(diffChunks.join('\n\n'));
   return {
     project_id: project.id,
     changed_count: changed.length,
@@ -920,6 +896,18 @@ export function moveOrCopyPath(cfg, sourceProject, targetProject, opts) {
   if (dst.relativePath === '.git' || dst.relativePath.startsWith('.git/')) {
     throw new Error('Cannot write into .git directory.');
   }
+  if (isSamePath(src.targetReal, dst.targetReal)) {
+    return {
+      operation: op,
+      source_project_id: sourceProject.id,
+      source_path: src.relativePath,
+      target_project_id: targetProject.id,
+      target_path: dst.relativePath,
+    };
+  }
+  if (fs.statSync(src.targetReal).isDirectory() && isPathInside(src.targetReal, dst.targetReal)) {
+    throw new Error(`Cannot ${op} a directory into itself: ${dst.relativePath}`);
+  }
   if (fs.existsSync(dst.targetReal) && opts.overwrite !== true) {
     throw new Error(`Target already exists: ${dst.relativePath}. Set overwrite=true to replace.`);
   }
@@ -931,7 +919,13 @@ export function moveOrCopyPath(cfg, sourceProject, targetProject, opts) {
     if (fs.existsSync(dst.targetReal)) {
       fs.rmSync(dst.targetReal, { recursive: true, force: true });
     }
-    fs.renameSync(src.targetReal, dst.targetReal);
+    try {
+      fs.renameSync(src.targetReal, dst.targetReal);
+    } catch (err) {
+      if (err.code !== 'EXDEV') throw err;
+      fs.cpSync(src.targetReal, dst.targetReal, { recursive: true, force: true });
+      fs.rmSync(src.targetReal, { recursive: true, force: true });
+    }
   }
 
   return {
@@ -982,8 +976,7 @@ export function deleteProjectPaths(cfg, project, opts) {
     } catch {}
     fs.rmSync(item.targetReal, { recursive: opts.recursive === true, force: false });
   }
-  let combinedDiff = diffChunks.join('\n\n');
-  if (combinedDiff.length > 32000) combinedDiff = combinedDiff.slice(0, 32000) + '\n... (diff truncated)';
+  const combinedDiff = truncateDiff(diffChunks.join('\n\n'));
   return {
     project_id: project.id,
     deleted: resolved.map((r) => r.relativePath),

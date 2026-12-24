@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -18,14 +19,41 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
+[assembly: AssemblyTitle("web-codex")]
+[assembly: AssemblyProduct("web-codex")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
+
 namespace WebCodexDesktop {
  static class Program {
+  const string AppUserModelId = "WebCodex.Desktop.v2";
+
+  [System.Runtime.InteropServices.DllImport("shell32.dll", SetLastError = true)]
+  static extern int SetCurrentProcessExplicitAppUserModelID(
+   [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string appId
+  );
+
+  static void RegisterAppIdentity() {
+   try {
+    var iconPath = Path.Combine(Data.Root, "windows", "desktop", "app-icon.png");
+    using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Classes\AppUserModelId\" + AppUserModelId)) {
+     if (key != null) {
+      key.SetValue("DisplayName", "web-codex");
+      if (File.Exists(iconPath)) key.SetValue("IconUri", iconPath);
+      key.SetValue("IconBackgroundColor", "0");
+     }
+    }
+    SetCurrentProcessExplicitAppUserModelID(AppUserModelId);
+   } catch {}
+  }
+
   [STAThread]
   public static void Main(string[] args) {
    if (args.Contains("--self-test")) {
     Environment.Exit(SelfTest.Run());
     return;
    }
+   RegisterAppIdentity();
    bool first;
    using (var mutex = new Mutex(true, "Local\\WebCodexDesktop-v1", out first)) {
     if (!first) {
@@ -192,10 +220,30 @@ namespace WebCodexDesktop {
   public static readonly FontFamily UiFont = new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI");
   public static readonly FontFamily MonoFont = new FontFamily("Cascadia Mono, Consolas, Microsoft YaHei UI");
 
+  static System.Windows.Media.Imaging.BitmapImage cachedAppIcon;
+  public static System.Windows.Media.Imaging.BitmapImage AppIcon {
+   get {
+    if (cachedAppIcon == null) {
+     var iconPath = Path.Combine(Data.Root, "windows", "desktop", "app-icon.png");
+     if (File.Exists(iconPath)) {
+      var bi = new System.Windows.Media.Imaging.BitmapImage();
+      bi.BeginInit();
+      bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+      bi.UriSource = new Uri(iconPath);
+      bi.EndInit();
+      bi.Freeze();
+      cachedAppIcon = bi;
+     }
+    }
+    return cachedAppIcon;
+   }
+  }
+
   public static void ApplyWindow(Window w) {
    w.FontFamily = UiFont;
    w.FontSize = 13.5;
    w.UseLayoutRounding = true;
+   if (AppIcon != null) w.Icon = AppIcon;
    w.SetResourceReference(Control.ForegroundProperty, "Ink");
    w.SetResourceReference(Control.BackgroundProperty, "Canvas");
   }
@@ -795,6 +843,15 @@ namespace WebCodexDesktop {
    "M2,3 H16 V15 H2 Z M5,7 H13 M5,11 H10"
   };
 
+  static System.Drawing.Icon LoadIconNoLock(string filePath, System.Drawing.Size desiredSize) {
+   var bytes = File.ReadAllBytes(filePath);
+   using (var ms = new MemoryStream(bytes)) {
+    using (var tmp = new System.Drawing.Icon(ms, desiredSize)) {
+     return (System.Drawing.Icon)tmp.Clone();
+    }
+   }
+  }
+
   public MainWindow() {
    var settings = Data.ReadDesktopSettings();
    var lang = Data.S(settings, "language");
@@ -809,7 +866,6 @@ namespace WebCodexDesktop {
    Width = Math.Min(1160, waW * 0.94);
    Height = Math.Min(780, waH * 0.92);
    WindowStartupLocation = WindowStartupLocation.CenterScreen;
-   Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri(Path.Combine(Data.Root, "windows", "desktop", "app.ico")));
    Theme.ApplyWindow(this);
 
    BuildShell();
@@ -857,7 +913,7 @@ namespace WebCodexDesktop {
    var brand = new StackPanel { Margin = new Thickness(20, 24, 16, 18) };
    var brandRow = new StackPanel { Orientation = Orientation.Horizontal };
    brandRow.Children.Add(new Image {
-    Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(Path.Combine(Data.Root, "windows", "desktop", "app-icon.png"))),
+    Source = Theme.AppIcon,
     Width = 28, Height = 28, Margin = new Thickness(0, 0, 10, 0)
    });
    brandRow.Children.Add(Theme.Text("web-codex", 19, "Ink", true));
@@ -996,7 +1052,7 @@ namespace WebCodexDesktop {
 
   void SetupTray() {
    tray = new Forms.NotifyIcon {
-    Icon = new System.Drawing.Icon(Path.Combine(Data.Root, "windows", "desktop", "app.ico")),
+    Icon = LoadIconNoLock(Path.Combine(Data.Root, "windows", "desktop", "app.ico"), Forms.SystemInformation.SmallIconSize),
     Text = "web-codex",
     Visible = true
    };
@@ -1006,7 +1062,7 @@ namespace WebCodexDesktop {
     if (!quitting) {
      e.Cancel = true;
      Hide();
-     tray.ShowBalloonTip(2000, "web-codex", I18n.T("tray.minimized"), Forms.ToolTipIcon.Info);
+     tray.ShowBalloonTip(2000, "web-codex", I18n.T("tray.minimized"), Forms.ToolTipIcon.None);
     }
    };
   }
@@ -1335,7 +1391,7 @@ namespace WebCodexDesktop {
    form.Children.Add(autoConnectBox);
 
    tunnelConnectBtn = Theme.Btn(I18n.T("tun.connect"), async () => await ConnectTunnel(), true);
-   tunnelDisconnectBtn = Theme.Btn(I18n.T("tun.disconnect"), DisconnectTunnel);
+   tunnelDisconnectBtn = Theme.Btn(I18n.T("tun.disconnect"), () => DisconnectTunnel());
    tunnelClearBtn = Theme.Btn(I18n.T("tun.clearSecret"), ClearSavedTunnelState);
    var checkBtn = Theme.Btn(I18n.T("tun.checkReady"), async () => await PollTunnelReadiness(true));
    var probeBtn = Theme.Btn(I18n.T("tun.localTest"), RunLocalProbe);
@@ -1587,8 +1643,8 @@ namespace WebCodexDesktop {
 
    if (await Task.Run(() => BackendListening())) {
     throw new Exception(I18n.IsZh
-     ? "端口 4317 已被其他程序占用（例如旧版 CodexTeam.exe）。请先退出占用程序后重试。"
-     : "Port 4317 is already in use by another process (e.g. legacy CodexTeam.exe). Please close it first.");
+     ? "端口 4317 已被其他程序占用，请先退出占用程序后重试。"
+     : "Port 4317 is already in use by another process. Please close it first.");
    }
 
    nodeExe = await Task.Run(() => Data.Node());
@@ -1684,7 +1740,7 @@ namespace WebCodexDesktop {
    backendChanging = true;
    backendToggleBtn.IsEnabled = false;
    try {
-    DisconnectTunnel();
+    DisconnectTunnel(true);
     try { await Task.Run(() => Data.Api("/shutdown", "POST")); } catch {}
     for (int i = 0; i < 20; i++) {
      if (!await Task.Run(() => BackendListening())) break;
@@ -1706,7 +1762,7 @@ namespace WebCodexDesktop {
    quitting = true;
    pollTimer.Stop();
    try {
-    DisconnectTunnel();
+    DisconnectTunnel(true);
     if (!backendStopped) {
      try { await Task.Run(() => Data.Api("/shutdown", "POST")); } catch {}
     }
@@ -1905,7 +1961,7 @@ namespace WebCodexDesktop {
     await WaitTunnelCli(doctor);
 
     tunnelProc = SpawnTunnelCli("run" + flags, secret);
-    await PollTunnelReadiness();
+    await PollTunnelReadiness(false, true);
    } catch (Exception ex) {
     pendingSecret = "";
     pendingTunnelId = "";
@@ -1917,8 +1973,8 @@ namespace WebCodexDesktop {
    }
   }
 
-  void DisconnectTunnel() {
-   if (tunnelBusy) return;
+  void DisconnectTunnel(bool force = false) {
+   if (tunnelBusy && !force) return;
    try {
     if (tunnelProc != null && !tunnelProc.HasExited) {
      using (var k = Process.Start(new ProcessStartInfo("taskkill.exe", "/PID " + tunnelProc.Id + " /T /F") { UseShellExecute = false, CreateNoWindow = true })) {
@@ -1934,8 +1990,8 @@ namespace WebCodexDesktop {
    SetTunnelStateKey("tun.badge.none");
   }
 
-  async Task PollTunnelReadiness(bool manual = false) {
-   if (checkingTunnel || tunnelBusy) return;
+  async Task PollTunnelReadiness(bool manual = false, bool ignoreBusy = false) {
+   if (checkingTunnel || (!ignoreBusy && tunnelBusy)) return;
    checkingTunnel = true;
    try {
     bool ready = await Task.Run(() => {

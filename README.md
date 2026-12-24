@@ -23,7 +23,7 @@
 
 ### Windows (Native WPF Desktop)
 
-1. Run `windows\build.cmd` to compile **`windows\web-codex.exe`**, then double-click it. (Requires **Node.js 20+**; if legacy `CodexTeam.exe` is still running on port `4317`, exit it from the system tray first.)
+1. Run `windows\build.cmd` to compile **`windows\web-codex.exe`**, then double-click it. (Requires **Node.js 20+**.)
 2. Click **`+ Add Project`**, pick a local folder, and confirm. New projects start in **Gray · Read-Only** mode. Drag the 3-state slider capsule on any project card to switch between **Read-Only**, **Read-Write**, and **Super**.
 3. Open the **Secure Tunnel** tab, enter your `Tunnel ID` and Runtime API Key, and click **Connect Tunnel**. Once ready, credentials are encrypted via Windows DPAPI for automatic reconnect on next launch.
 

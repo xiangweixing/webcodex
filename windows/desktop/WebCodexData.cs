@@ -407,7 +407,10 @@ namespace WebCodexDesktop {
    }
   }
 
+  static string cachedNodePath;
+
   public static string Node() {
+   if (!string.IsNullOrEmpty(cachedNodePath) && File.Exists(cachedNodePath)) return cachedNodePath;
    var candidates = new List<string>();
    var configured = Environment.GetEnvironmentVariable("WEBCODEX_NODE_BIN");
    if (!string.IsNullOrWhiteSpace(configured)) candidates.Add(configured);
@@ -441,7 +444,10 @@ namespace WebCodexDesktop {
     try {
      var v = Run(p, "--version", 5000).Trim();
      int major;
-     if (v.StartsWith("v") && int.TryParse(v.Substring(1).Split('.')[0], out major) && major >= 20) return p;
+     if (v.StartsWith("v") && int.TryParse(v.Substring(1).Split('.')[0], out major) && major >= 20) {
+      cachedNodePath = p;
+      return p;
+     }
     } catch {}
    }
    throw new Exception(I18n.IsZh ? "未找到可用的 Node.js 20+。请安装 Node.js 后重试。" : "Node.js 20+ was not found. Please install Node.js and retry.");

@@ -158,6 +158,28 @@ export function resolveSafeProjectPath(project, relativePath = '', { allowMissin
   };
 }
 
+let atomicTmpSeq = 0;
+
+export function atomicWriteFile(filePath, content) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmp = `${filePath}.webcodex-tmp-${process.pid}-${Date.now()}-${++atomicTmpSeq}`;
+  fs.writeFileSync(tmp, content);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.renameSync(tmp, filePath);
+      break;
+    } catch (e) {
+      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code) || attempt >= 5) {
+        try {
+          fs.unlinkSync(tmp);
+        } catch {}
+        throw e;
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30 * (attempt + 1));
+    }
+  }
+}
+
 export class ProjectStore {
   constructor(configPath) {
     this.configPath = configPath;
@@ -208,19 +230,7 @@ export class ProjectStore {
         addedAt: p.addedAt || new Date().toISOString(),
       })),
     };
-    const tmp = `${this.configPath}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(payload, null, 2), 'utf8');
-    for (let attempt = 0; ; attempt++) {
-      try {
-        fs.renameSync(tmp, this.configPath);
-        break;
-      } catch (e) {
-        if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code) || attempt >= 5) {
-          throw e;
-        }
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40 * (attempt + 1));
-      }
-    }
+    atomicWriteFile(this.configPath, Buffer.from(JSON.stringify(payload, null, 2), 'utf8'));
     return payload;
   }
 

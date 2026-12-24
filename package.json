@@ -12,7 +12,7 @@
     "mcp": "node tunnel/mcp-server.mjs",
     "docs:arch": "node scripts/update-architecture.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
-    "test": "node --test test/workspace-ops.test.mjs test/mcp-server.test.mjs test/cli-and-vault.test.mjs",
+    "test": "node --test test/core.test.mjs test/integration.test.mjs",
     "test:tunnel": "node tunnel/test-local.mjs"
   },
   "engines": {

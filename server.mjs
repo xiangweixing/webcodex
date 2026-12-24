@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   ProjectStore,
+  atomicWriteFile,
   derivePermissions,
   validateProjectDirectory,
 } from './core/project-store.mjs';
@@ -38,32 +39,74 @@ const LOCK_FILE = path.join(DATA_DIR, 'server.lock');
 const PORT = Number(process.env.PORT || 4317);
 const HOST = '127.0.0.1';
 
-// Acquire single-instance lock
-for (let attempt = 0; ; attempt++) {
+function readLockInfo() {
   try {
-    fs.writeFileSync(LOCK_FILE, String(process.pid), { flag: 'wx' });
-    break;
-  } catch (e) {
-    if (e.code !== 'EEXIST' || attempt > 0) throw e;
-    const pid = Number(fs.readFileSync(LOCK_FILE, 'utf8').trim());
-    if (Number.isInteger(pid) && pid > 0 && pid !== process.pid) {
-      try {
-        process.kill(pid, 0);
-        throw new Error('Backend already running');
-      } catch (err) {
-        if (err.code === 'EPERM') throw new Error('Backend already running');
-        if (err.code !== 'ESRCH') throw err;
-      }
+    const raw = fs.readFileSync(LOCK_FILE, 'utf8').trim();
+    if (!raw) return null;
+    if (raw.startsWith('{')) {
+      const parsed = JSON.parse(raw);
+      return {
+        pid: Number(parsed.pid),
+        port: Number(parsed.port) || PORT,
+      };
     }
+    return { pid: Number(raw), port: PORT };
+  } catch {
+    return null;
+  }
+}
+
+async function isBackendHealthy(port) {
+  try {
+    const res = await fetch(`http://${HOST}:${port}/api/health`, {
+      signal: AbortSignal.timeout(800),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data && data.ok === true && data.service === 'web-codex');
+  } catch {
+    return false;
+  }
+}
+
+async function acquireLock() {
+  const payload = JSON.stringify({
+    pid: process.pid,
+    port: PORT,
+    startedAt: new Date().toISOString(),
+  });
+  for (let attempt = 0; ; attempt++) {
     try {
-      fs.unlinkSync(LOCK_FILE);
-    } catch {}
+      fs.writeFileSync(LOCK_FILE, payload, { flag: 'wx' });
+      return;
+    } catch (e) {
+      if (e.code !== 'EEXIST' || attempt > 0) throw e;
+      const lock = readLockInfo();
+      if (lock && Number.isInteger(lock.pid) && lock.pid > 0 && lock.pid !== process.pid) {
+        let pidAlive = false;
+        try {
+          process.kill(lock.pid, 0);
+          pidAlive = true;
+        } catch (err) {
+          if (err.code === 'EPERM') pidAlive = true;
+          else if (err.code !== 'ESRCH') throw err;
+        }
+        // On Windows, OS PID reuse can make a stale lock appear alive; verify /api/health before failing
+        if (pidAlive && (await isBackendHealthy(lock.port || PORT))) {
+          throw new Error('Backend already running');
+        }
+      }
+      try {
+        fs.unlinkSync(LOCK_FILE);
+      } catch {}
+    }
   }
 }
 
 function cleanupLock() {
   try {
-    if (fs.existsSync(LOCK_FILE) && fs.readFileSync(LOCK_FILE, 'utf8') === String(process.pid)) {
+    const lock = readLockInfo();
+    if (lock && lock.pid === process.pid && fs.existsSync(LOCK_FILE)) {
       fs.unlinkSync(LOCK_FILE);
     }
   } catch {}
@@ -95,11 +138,17 @@ for (const entry of activity) {
   }
 }
 
+const WRITE_TOOLS = new Set([
+  'write_file',
+  'apply_text_edits',
+  'apply_patch',
+  'move_or_copy_path',
+  'delete_paths',
+]);
+
 function saveActivity() {
   try {
-    const tmp = `${ACTIVITY_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(activity.slice(0, 300), null, 2), 'utf8');
-    fs.renameSync(tmp, ACTIVITY_FILE);
+    atomicWriteFile(ACTIVITY_FILE, Buffer.from(JSON.stringify(activity.slice(0, 300)), 'utf8'));
   } catch {}
 }
 
@@ -117,7 +166,7 @@ function recordActivity(entry) {
 }
 
 function classifyToolCategory(toolName) {
-  if (['write_file', 'apply_text_edits', 'apply_patch', 'move_or_copy_path', 'delete_paths'].includes(toolName)) {
+  if (WRITE_TOOLS.has(toolName)) {
     return 'write';
   }
   if (toolName === 'run_project_command') {
@@ -446,7 +495,27 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (process.env.WEBCODEX_NO_LISTEN !== '1') {
-  server.listen(PORT, HOST, () => {
+  const handleSignal = () => {
+    server.close(() => {
+      cleanupLock();
+      process.exit(0);
+    });
+    setTimeout(() => {
+      cleanupLock();
+      process.exit(0);
+    }, 500).unref();
+  };
+  process.on('SIGINT', handleSignal);
+  process.on('SIGTERM', handleSignal);
+
+  server.on('error', (err) => {
+    cleanupLock();
+    process.stderr.write(`web-codex backend failed to listen: ${err.message}\n`);
+    process.exit(1);
+  });
+
+  await acquireLock();
+  server.listen({ port: PORT, host: HOST, exclusive: true }, () => {
     process.stdout.write(`web-codex backend listening on http://${HOST}:${PORT}\n`);
   });
 }

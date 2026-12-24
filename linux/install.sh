@@ -17,7 +17,7 @@ if [ "$NODE_MAJOR" -lt 20 ]; then
   exit 1
 fi
 
-chmod +x "$ROOT_DIR/linux/cli/web-codex.mjs" "$ROOT_DIR/linux/install.sh" "$ROOT_DIR/linux/start-tunnel.sh"
+chmod +x "$ROOT_DIR/linux/cli/web-codex.mjs" "$ROOT_DIR/linux/install.sh"
 if [ -d "$ROOT_DIR/.githooks" ]; then
   chmod +x "$ROOT_DIR/.githooks/pre-commit" "$ROOT_DIR/.githooks/prepare-commit-msg" 2>/dev/null || true
 fi
